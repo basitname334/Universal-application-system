@@ -21,6 +21,7 @@ import { fetchEmbroideryAiInsights, fetchEmbroideryAiStatus } from "../api/embro
 import { embroideryNavItems } from "../spec/nav";
 import { usePopsStore } from "../../stores/popsStore";
 import { useSessionStore } from "../../stores/sessionStore";
+import { resolveEmbroideryNavAllowlist } from "@platform/contracts";
 import { canAccessNavPath } from "../../pops/lib/roleAccess";
 import { useEmbroideryAccess, useInvalidateEmbroidery } from "../hooks/useEmbroidery";
 import {
@@ -110,7 +111,7 @@ export function EmbroideryDashboardPage(): JSX.Element {
   const [nowLabel, setNowLabel] = useState(clockNow);
   const [workShift, setWorkShift] = useState<FactoryWorkShift>("day");
   const permissions = claims?.permissions ?? [];
-  const navAllowlist = claims?.navAllowlist ?? null;
+  const navAllowlist = resolveEmbroideryNavAllowlist(claims?.role, claims?.navAllowlist);
   const canManageMoney =
     permissions.includes("*") || permissions.includes("embroidery.manage");
 

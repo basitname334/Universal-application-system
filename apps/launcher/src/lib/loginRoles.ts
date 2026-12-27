@@ -381,8 +381,24 @@ export function loginRolesForSystem(systemId: BusinessSystemId): {
               : id === "accountant"
                 ? "Piece-rate and factory accounting"
                 : (STAFF_DESCRIPTIONS[id] ?? `${byId[id] ?? id} access`),
-        // Only autofill emails that backend actually seeds (factory staff are not seeded).
-        demoEmail: DEMO_EMAIL[id],
+        demoEmail:
+          id === "production_manager"
+            ? "production.embroidery@factory.demo"
+            : id === "manager"
+              ? "manager.embroidery@factory.demo"
+              : id === "digitizer"
+                ? "digitizer.embroidery@factory.demo"
+                : id === "machine_operator"
+                  ? "operator.embroidery@factory.demo"
+                  : id === "qc"
+                    ? "qc.embroidery@factory.demo"
+                    : id === "cashier"
+                      ? "booking.embroidery@factory.demo"
+                      : id === "accountant"
+                        ? "accounts.embroidery@factory.demo"
+                        : id === "hr"
+                          ? "hr.embroidery@factory.demo"
+                          : DEMO_EMAIL[id],
       })),
     };
   }

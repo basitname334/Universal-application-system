@@ -89,6 +89,7 @@ export const embroideryNavItems: PopsNavItem[] = [
       { path: "embroidery/mis", label: "Factory MIS" },
       { path: "embroidery/reports", label: "Factory reports" },
       { path: "embroidery/assistant", label: "Embroidery AI" },
+      { path: "embroidery/apps", label: "Apps, iPhone, APK" },
       { path: "auth", label: "Users & roles" },
       { path: "settings", label: "Factory settings" },
     ],

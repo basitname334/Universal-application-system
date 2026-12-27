@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Embroidery Admin</string>
+    <string name="start_url">https://universal-application-system.vercel.app/login?role=admin&amp;system=embroidery</string>
+</resources>

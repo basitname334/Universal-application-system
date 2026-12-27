@@ -1,7 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { applyOrgModuleCeiling, canManageOrgUsers, permissionsForPopsRole } from "@platform/contracts";
+import {
+  applyOrgModuleCeiling,
+  canManageOrgUsers,
+  permissionsForPopsRole,
+  resolveEmbroideryNavAllowlist,
+} from "@platform/contracts";
 import { fetchEducationModules } from "../../education/api/education";
 import { getNavItemsForSystem } from "../../lib/businessSystems";
 import { prefetchPopsPath } from "../../lib/routePrefetch";
@@ -230,6 +235,7 @@ function useSystemNavItems(): PopsNavItem[] {
   const systemId = useActiveSystemId();
   const jwtPermissions = useSessionStore((s) => s.claims?.permissions ?? []);
   const navAllowlist = useSessionStore((s) => s.claims?.navAllowlist);
+  const membershipRole = useSessionStore((s) => s.claims?.role);
   const displayRole = usePopsStore((s) => s.displayRole);
   const taxFeatures = useTaxAuthorityFeatures();
   const taxEnabled = isTaxAuthorityEnabled(taxFeatures.data);
@@ -272,7 +278,12 @@ function useSystemNavItems(): PopsNavItem[] {
           : jwtPermissions;
     const permissions = applyOrgModuleCeiling(roleOrJwt, ceiling);
     // Path allowlist only applies to the signed-in membership (not admin role preview).
-    const allowlist = isAdminPreview ? null : navAllowlist;
+    const allowlist =
+      systemId === "embroidery"
+        ? resolveEmbroideryNavAllowlist(isAdminPreview ? displayRole : membershipRole, isAdminPreview ? null : navAllowlist)
+        : isAdminPreview
+          ? null
+          : navAllowlist;
     let filtered = filterNavItemsByPermissions(items, permissions, allowlist);
     // Tax nav only when Super Admin enabled FBR and/or PRA for this business.
     if (!taxEnabled) filtered = stripTaxNavItems(filtered);
@@ -287,6 +298,7 @@ function useSystemNavItems(): PopsNavItem[] {
     jwtPermissions,
     displayRole,
     navAllowlist,
+    membershipRole,
     taxEnabled,
     aiCameraActive,
     embroideryAiAllowed,

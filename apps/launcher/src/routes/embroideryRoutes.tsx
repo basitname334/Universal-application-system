@@ -1,5 +1,6 @@
 import { Navigate, Route } from "react-router-dom";
 import { lazy } from "react";
+import { EmbroideryRoleGate } from "../embroidery/components/EmbroideryRoleGate";
 
 const EmbroideryDashboardPage = lazy(() =>
   import("../embroidery/pages/EmbroideryDashboardPage").then((m) => ({
@@ -138,6 +139,11 @@ const EmbroideryAiAssistantPage = lazy(() =>
     default: m.EmbroideryAiAssistantPage,
   })),
 );
+const FactoryAppsPage = lazy(() =>
+  import("../embroidery/pages/FactoryAppsPage").then((m) => ({
+    default: m.FactoryAppsPage,
+  })),
+);
 
 const EXTRA_KINDS = [
   "purchase-orders",
@@ -158,9 +164,10 @@ const EXTRA_KINDS = [
 /** Embroidery Factory routes — factory-native pages only (no store/* screens). */
 export function embroideryRoutes(): JSX.Element {
   return (
-    <>
+    <Route element={<EmbroideryRoleGate />}>
       <Route path="embroidery" element={<Navigate to="/pops/embroidery/dashboard" replace />} />
       <Route path="embroidery/dashboard" element={<EmbroideryDashboardPage />} />
+      <Route path="embroidery/apps" element={<FactoryAppsPage />} />
       <Route path="embroidery/parties" element={<FactoryPartiesPage />} />
       <Route path="embroidery/inventory" element={<FactoryInventoryPage />} />
       <Route path="embroidery/stock" element={<Navigate to="/pops/embroidery/inventory" replace />} />
@@ -200,6 +207,6 @@ export function embroideryRoutes(): JSX.Element {
         <Route key={k} path={`embroidery/${k}`} element={<FactoryExtraModulePage />} />
       ))}
       <Route path="embroidery/extra/:kind" element={<FactoryExtraModulePage />} />
-    </>
+    </Route>
   );
 }

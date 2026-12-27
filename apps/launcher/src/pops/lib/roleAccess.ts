@@ -1,4 +1,4 @@
-import { canManageOrgUsers, permissionsForPopsRole } from "@platform/contracts";
+import { canManageOrgUsers, embroideryHomePathForRole, permissionsForPopsRole } from "@platform/contracts";
 import type { AccessTokenClaims } from "../../lib/jwt";
 import type { BusinessSystemId } from "../../lib/businessSystems";
 import type { PopsNavGroup, PopsNavItem, PopsNavLink } from "../spec/modules";
@@ -215,7 +215,7 @@ export function erpEntryPathForRole(
     }
   }
   if (systemId === "embroidery") {
-    return "/pops/embroidery/dashboard";
+    return embroideryHomePathForRole(role);
   }
 
   switch (role) {
