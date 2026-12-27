@@ -6,11 +6,14 @@ import {
   fetchEmbroideryReportsSummary,
 } from "../api/embroidery";
 import { fetchFactoryMis } from "../api/factory";
+import { fetchEmbroideryAiInsights, fetchEmbroideryAiStatus } from "../api/embroideryAi";
+import { usePopsStore } from "../../stores/popsStore";
 import { useEmbroideryAccess } from "../hooks/useEmbroidery";
 import { EmbDataTable, EmbKpiCard, EmbPageShell, EmbStatusBadge } from "../ui/EmbUi";
 
 export function EmbroideryDashboardPage(): JSX.Element {
   const { branchId } = useEmbroideryAccess();
+  const branch = usePopsStore((s) => s.branch);
   const summaryQuery = useQuery({
     queryKey: ["embroidery", "reports", branchId],
     enabled: Boolean(branchId),
@@ -30,6 +33,15 @@ export function EmbroideryDashboardPage(): JSX.Element {
     queryKey: ["embroidery", "machines", branchId],
     enabled: Boolean(branchId),
     queryFn: () => fetchEmbroideryMachines(branchId),
+  });
+  const aiStatusQuery = useQuery({
+    queryKey: ["embroidery-ai-status"],
+    queryFn: fetchEmbroideryAiStatus,
+  });
+  const aiInsightsQuery = useQuery({
+    queryKey: ["embroidery-ai-insights", branch?.code],
+    enabled: Boolean(branch?.code && aiStatusQuery.data?.aiAllowed),
+    queryFn: () => fetchEmbroideryAiInsights({ branchCode: branch!.code }),
   });
 
   const summary = summaryQuery.data;
@@ -130,6 +142,16 @@ export function EmbroideryDashboardPage(): JSX.Element {
               ]}
             />
           </div>
+          {aiStatusQuery.data?.aiAllowed ? (
+            <div className="grid gap-3 md:grid-cols-2">
+              {(aiInsightsQuery.data?.cards ?? []).map((card) => (
+                <div key={card.id} className="rounded-lg border border-slate-200 p-3 dark:border-white/10">
+                  <p className="text-sm font-semibold">{card.title}</p>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{card.summary}</p>
+                </div>
+              ))}
+            </div>
+          ) : null}
         </>
       )}
     </EmbPageShell>

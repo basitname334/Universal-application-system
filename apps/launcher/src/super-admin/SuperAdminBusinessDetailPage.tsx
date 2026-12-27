@@ -48,6 +48,7 @@ export function SuperAdminBusinessDetailPage(): JSX.Element {
   const [praFakeEnabled, setPraFakeEnabled] = useState(false);
   const [praRealEnabled, setPraRealEnabled] = useState(false);
   const [aiCameraMonitoringAllowed, setAiCameraMonitoringAllowed] = useState(false);
+  const [embroideryAiAllowed, setEmbroideryAiAllowed] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [resetFor, setResetFor] = useState<string | null>(null);
   const [password, setPassword] = useState("");
@@ -73,6 +74,7 @@ export function SuperAdminBusinessDetailPage(): JSX.Element {
     setPraFakeEnabled(pra.praFakeEnabled);
     setPraRealEnabled(pra.praRealEnabled);
     setAiCameraMonitoringAllowed(Boolean(business.data.aiCameraMonitoringAllowed));
+    setEmbroideryAiAllowed(Boolean(business.data.embroideryAiAllowed));
   }, [business.data]);
 
   useEffect(() => {
@@ -97,6 +99,7 @@ export function SuperAdminBusinessDetailPage(): JSX.Element {
         praFakeEnabled,
         praRealEnabled,
         aiCameraMonitoringAllowed,
+        embroideryAiAllowed,
       }),
     onSuccess: async (saved) => {
       setFbrEnabled(Boolean(saved.fbrEnabled));
@@ -104,18 +107,20 @@ export function SuperAdminBusinessDetailPage(): JSX.Element {
       setPraFakeEnabled(savedPra.praFakeEnabled);
       setPraRealEnabled(savedPra.praRealEnabled);
       setAiCameraMonitoringAllowed(Boolean(saved.aiCameraMonitoringAllowed));
+      setEmbroideryAiAllowed(Boolean(saved.embroideryAiAllowed));
       const applied =
         Boolean(saved.fbrEnabled) === Boolean(fbrEnabled) &&
         savedPra.praFakeEnabled === praFakeEnabled &&
         savedPra.praRealEnabled === praRealEnabled &&
-        Boolean(saved.aiCameraMonitoringAllowed) === Boolean(aiCameraMonitoringAllowed);
+        Boolean(saved.aiCameraMonitoringAllowed) === Boolean(aiCameraMonitoringAllowed) &&
+        Boolean(saved.embroideryAiAllowed) === Boolean(embroideryAiAllowed);
       if (!applied) {
         setMessage(
           "Feature settings were not applied by the server. Redeploy backend-system, then try again.",
         );
       } else {
         setMessage(
-          `Saved. FBR ${saved.fbrEnabled ? "ON" : "OFF"} · PRA ${savedPra.praEnabled ? "ON" : "OFF"} (fake ${savedPra.praFakeEnabled ? "ON" : "OFF"} / real ${savedPra.praRealEnabled ? "ON" : "OFF"}) · AI Camera ${saved.aiCameraMonitoringAllowed ? "UNLOCKED (login = business admin email/password)" : "LOCKED"} — admins can manage Active/Inactive after refresh.`,
+          `Saved. FBR ${saved.fbrEnabled ? "ON" : "OFF"} · PRA ${savedPra.praEnabled ? "ON" : "OFF"} (fake ${savedPra.praFakeEnabled ? "ON" : "OFF"} / real ${savedPra.praRealEnabled ? "ON" : "OFF"}) · AI Camera ${saved.aiCameraMonitoringAllowed ? "UNLOCKED (login = business admin email/password)" : "LOCKED"} · Embroidery AI ${saved.embroideryAiAllowed ? "ON" : "OFF"} — admins can manage Active/Inactive after refresh.`,
         );
       }
       await qc.invalidateQueries({ queryKey: ["platform"] });
@@ -130,6 +135,7 @@ export function SuperAdminBusinessDetailPage(): JSX.Element {
         praFakeEnabled,
         praRealEnabled,
         aiCameraMonitoringAllowed,
+        embroideryAiAllowed,
       }),
     onSuccess: async (saved) => {
       const savedPra = resolvePraFlags(saved);
@@ -137,11 +143,13 @@ export function SuperAdminBusinessDetailPage(): JSX.Element {
         Boolean(saved.fbrEnabled) === Boolean(fbrEnabled) &&
         savedPra.praFakeEnabled === praFakeEnabled &&
         savedPra.praRealEnabled === praRealEnabled &&
-        Boolean(saved.aiCameraMonitoringAllowed) === Boolean(aiCameraMonitoringAllowed);
+        Boolean(saved.aiCameraMonitoringAllowed) === Boolean(aiCameraMonitoringAllowed) &&
+        Boolean(saved.embroideryAiAllowed) === Boolean(embroideryAiAllowed);
       setFbrEnabled(Boolean(saved.fbrEnabled));
       setPraFakeEnabled(savedPra.praFakeEnabled);
       setPraRealEnabled(savedPra.praRealEnabled);
       setAiCameraMonitoringAllowed(Boolean(saved.aiCameraMonitoringAllowed));
+      setEmbroideryAiAllowed(Boolean(saved.embroideryAiAllowed));
       if (!applied) {
         setMessage(
           "Feature settings were not applied by the server. Hosted API is outdated — redeploy backend-system.",
@@ -461,6 +469,23 @@ export function SuperAdminBusinessDetailPage(): JSX.Element {
               </span>
             </span>
           </label>
+          {business.data?.systemType === "embroidery" ? (
+            <label className="flex items-start gap-3 rounded-lg border border-slate-200 p-3 dark:border-white/15">
+              <input
+                type="checkbox"
+                className="mt-1 h-4 w-4"
+                checked={embroideryAiAllowed}
+                onChange={(e) => setEmbroideryAiAllowed(e.target.checked)}
+              />
+              <span>
+                <span className="block text-sm font-medium">Embroidery AI</span>
+                <span className={`text-xs ${mutedClass}`}>
+                  Super Admin ON/OFF for this factory. Chat, insights, widget, and Design AI stay
+                  hidden while this is off. Global LLM must also be enabled in Settings.
+                </span>
+              </span>
+            </label>
+          ) : null}
         </div>
         <Button type="button" disabled={saveTaxMut.isPending} onClick={() => saveTaxMut.mutate()}>
           {saveTaxMut.isPending ? "Saving…" : "Save feature settings"}

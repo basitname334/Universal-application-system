@@ -79,6 +79,8 @@ const NAV_PATH_ANY_OF: Record<string, readonly string[]> = {
   dashboard: ["pops.users.manage"],
   /** Restaurant AI assistant — managers/admins with assistant permission. */
   assistant: ["pops.ai.assistant", "pops.users.manage"],
+  "embroidery/assistant": ["pops.ai.assistant", "pops.users.manage"],
+  "embroidery/design-ai": ["pops.ai.assistant", "pops.users.manage"],
   "pharmacy/dashboard": ["pops.users.manage"],
   "store/dashboard": ["pops.users.manage"],
   auth: ["pops.users.manage"],
@@ -215,9 +217,9 @@ export function erpEntryPathForRole(
   if (systemId === "embroidery") {
     switch (role) {
       case "accountant":
-        return "/pops/accounting";
+        return "/pops/embroidery/cash";
       case "hr":
-        return "/pops/hr";
+        return "/pops/embroidery/payroll";
       case "manager":
       case "production_manager":
         return "/pops/embroidery/production";

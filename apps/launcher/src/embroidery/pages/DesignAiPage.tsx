@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { CreateEmbroideryDesign } from "@platform/contracts";
 import { analyzeDesignWithAi, fetchFactoryParties } from "../api/factory";
+import { fetchEmbroideryAiStatus } from "../api/embroideryAi";
 import { createEmbroideryDesign } from "../api/embroidery";
 import { useEmbroideryAccess, useInvalidateEmbroidery } from "../hooks/useEmbroidery";
 import { EmbButton, EmbField, EmbInput, EmbPageShell, EmbPanel, EmbSelect } from "../ui/EmbUi";
@@ -46,6 +47,10 @@ export function DesignAiPage(): JSX.Element {
   const partiesQuery = useQuery({
     queryKey: ["embroidery", "factory", "parties", branchId, "customer"],
     queryFn: () => fetchFactoryParties(branchId, "customer"),
+  });
+  const aiStatusQuery = useQuery({
+    queryKey: ["embroidery-ai-status"],
+    queryFn: fetchEmbroideryAiStatus,
   });
   const parties = (partiesQuery.data ?? []) as Array<{ id: string; code: string; name: string }>;
 
@@ -124,6 +129,15 @@ export function DesignAiPage(): JSX.Element {
         <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</div>
       ) : null}
 
+      {aiStatusQuery.isLoading ? (
+        <p className="text-sm text-slate-500">Checking Embroidery AI access…</p>
+      ) : !aiStatusQuery.data?.aiAllowed ? (
+        <EmbPanel title="Design AI locked">
+          <p className="text-sm text-slate-500">
+            Super Admin has turned Embroidery AI off for this business.
+          </p>
+        </EmbPanel>
+      ) : (
       <EmbPanel title="Analyze artwork">
         <EmbFormSections
           defaultOpenId="upload"
@@ -251,6 +265,7 @@ export function DesignAiPage(): JSX.Element {
           </EmbButton>
         </div>
       </EmbPanel>
+      )}
     </EmbPageShell>
   );
 }

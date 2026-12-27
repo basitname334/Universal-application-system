@@ -257,6 +257,8 @@ export const businessSchema = z.object({
   praRealEnabled: z.boolean().default(false),
   /** Super Admin: AI Camera Monitoring unlocked for this business. */
   aiCameraMonitoringAllowed: z.boolean().default(false),
+  /** Super Admin: Embroidery AI unlocked for this business. */
+  embroideryAiAllowed: z.boolean().default(false),
   createdBy: z.string().uuid().nullable(),
   createdAt: z.string(),
   adminEmail: z.string().nullable().optional(),
@@ -282,6 +284,8 @@ export const createBusinessSchema = z.object({
   praRealEnabled: z.boolean().optional(),
   /** Super Admin: unlock AI Camera Monitoring (maps to aiCameraMonitoringAllowed). */
   aiCameraMonitoringAllowed: z.boolean().optional(),
+  /** Super Admin: unlock Embroidery AI for this business. */
+  embroideryAiAllowed: z.boolean().optional(),
 });
 
 export const updateBusinessSchema = z.object({
@@ -297,6 +301,8 @@ export const updateBusinessSchema = z.object({
   praRealEnabled: z.boolean().optional(),
   /** Super Admin: unlock AI Camera Monitoring (maps to aiCameraMonitoringAllowed). */
   aiCameraMonitoringAllowed: z.boolean().optional(),
+  /** Super Admin: unlock Embroidery AI for this business. */
+  embroideryAiAllowed: z.boolean().optional(),
 });
 
 export const grantLicenceDaysSchema = z.object({

@@ -17,6 +17,7 @@ import {
 } from "../hooks/useAiCameraFeatures";
 import { useOrgModuleCeiling } from "../hooks/useOrgModuleCeiling";
 import { filterNavItemsByPermissions } from "../lib/roleAccess";
+import { fetchEmbroideryAiStatus } from "../../embroidery/api/embroideryAi";
 import { type PopsNavGroup, type PopsNavItem } from "../spec/modules";
 import { PopsNavIcon } from "./popsNavIcons";
 
@@ -210,6 +211,21 @@ function stripAiCameraNavItems(items: PopsNavItem[]): PopsNavItem[] {
     .filter((item): item is PopsNavItem => item != null);
 }
 
+function isEmbroideryAiNavPath(path: string): boolean {
+  return path === "embroidery/assistant" || path === "embroidery/design-ai";
+}
+
+function stripEmbroideryAiNavItems(items: PopsNavItem[]): PopsNavItem[] {
+  return items
+    .map((item) => {
+      if (item.type === "link") return isEmbroideryAiNavPath(item.path) ? null : item;
+      const children = item.children.filter((c) => !isEmbroideryAiNavPath(c.path));
+      if (children.length === 0) return null;
+      return { ...item, children };
+    })
+    .filter((item): item is PopsNavItem => item != null);
+}
+
 function useSystemNavItems(): PopsNavItem[] {
   const systemId = useActiveSystemId();
   const jwtPermissions = useSessionStore((s) => s.claims?.permissions ?? []);
@@ -220,6 +236,14 @@ function useSystemNavItems(): PopsNavItem[] {
   const aiCameraFeatures = useAiCameraFeatures();
   const aiCameraActive = isAiCameraMonitoringActive(aiCameraFeatures.data);
   const orgCeiling = useOrgModuleCeiling();
+  const embroideryAiStatus = useQuery({
+    queryKey: ["embroidery-ai-status"],
+    queryFn: fetchEmbroideryAiStatus,
+    enabled: systemId === "embroidery",
+    staleTime: 30_000,
+    retry: false,
+  });
+  const embroideryAiAllowed = Boolean(embroideryAiStatus.data?.aiAllowed);
 
   const educationModulesQuery = useQuery({
     queryKey: ["education", "modules"],
@@ -254,6 +278,9 @@ function useSystemNavItems(): PopsNavItem[] {
     if (!taxEnabled) filtered = stripTaxNavItems(filtered);
     // AI Camera nav only when org-wide monitoring is Active (Allowed + Enabled).
     if (!aiCameraActive) filtered = stripAiCameraNavItems(filtered);
+    if (systemId === "embroidery" && !embroideryAiAllowed) {
+      filtered = stripEmbroideryAiNavItems(filtered);
+    }
     return filtered;
   }, [
     systemId,
@@ -262,6 +289,7 @@ function useSystemNavItems(): PopsNavItem[] {
     navAllowlist,
     taxEnabled,
     aiCameraActive,
+    embroideryAiAllowed,
     orgCeiling,
     educationModulesQuery.data,
   ]);

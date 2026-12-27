@@ -630,7 +630,7 @@ html.dark .azra-modal h2,
   .azra-nav { display: none; }
   .azra-menu-btn { display: inline-flex; }
   .azra-header { padding: 12px 16px; }
-  .azra-hero, .azra-section, .azra-numbers, .azra-shot-wide { padding-left: 16px; padding-right: 16px; }
+  .azra-hero, .azra-section, .azra-numbers { padding-left: 16px; padding-right: 16px; }
   .azra-hub { padding: 8px 22px 4px; }
   .azra-hub-stage { width: min(100%, 340px); }
   .azra-hub-node, .azra-hub-icon { width: 40px; height: 40px; }

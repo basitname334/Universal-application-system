@@ -380,3 +380,26 @@ export const factoryPackingRecords = pgTable("factory_packing_records", {
   notes: text("notes"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const factoryAttendance = pgTable("factory_attendance", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  organizationId: uuid("organization_id")
+    .notNull()
+    .references(() => organizations.id, { onDelete: "cascade" }),
+  branchId: uuid("branch_id")
+    .notNull()
+    .references(() => popsBranches.id, { onDelete: "cascade" }),
+  operatorId: uuid("operator_id")
+    .notNull()
+    .references(() => factoryOperators.id, { onDelete: "cascade" }),
+  attendDate: text("attend_date").notNull(),
+  shift: text("shift").notNull().default("day"),
+  status: text("status").notNull().default("present"),
+  hours: numeric("hours", { precision: 6, scale: 2 }).notNull().default("8"),
+  checkInAt: timestamp("check_in_at", { withTimezone: true }),
+  checkOutAt: timestamp("check_out_at", { withTimezone: true }),
+  overtimeHours: numeric("overtime_hours", { precision: 6, scale: 2 }).notNull().default("0"),
+  overtimePkr: integer("overtime_pkr").notNull().default(0),
+  notes: text("notes"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

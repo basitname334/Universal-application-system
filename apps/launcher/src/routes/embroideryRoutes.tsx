@@ -120,6 +120,24 @@ const FactoryExtraModulePage = lazy(() =>
 const PieceRatePage = lazy(() =>
   import("../embroidery/pages/PieceRatePage").then((m) => ({ default: m.PieceRatePage })),
 );
+const FactoryCashPage = lazy(() =>
+  import("../embroidery/pages/FactoryCashPage").then((m) => ({ default: m.FactoryCashPage })),
+);
+const FactoryAttendancePage = lazy(() =>
+  import("../embroidery/pages/FactoryAttendancePage").then((m) => ({
+    default: m.FactoryAttendancePage,
+  })),
+);
+const FactoryExpensesPage = lazy(() =>
+  import("../embroidery/pages/FactoryExpensesPage").then((m) => ({
+    default: m.FactoryExpensesPage,
+  })),
+);
+const EmbroideryAiAssistantPage = lazy(() =>
+  import("../embroidery/pages/EmbroideryAiAssistantPage").then((m) => ({
+    default: m.EmbroideryAiAssistantPage,
+  })),
+);
 
 const EXTRA_KINDS = [
   "purchase-orders",
@@ -127,12 +145,10 @@ const EXTRA_KINDS = [
   "defect-returns",
   "handwork-issue",
   "handwork-return",
-  "attendance",
   "leave",
   "thread-consumption",
   "stitch-rates",
   "job-out",
-  "expenses",
   "maintenance-logs",
   "salary-slips",
   "eway-records",
@@ -156,7 +172,11 @@ export function embroideryRoutes(): JSX.Element {
       <Route path="embroidery/daily-sheet" element={<FactoryDailySheetPage />} />
       <Route path="embroidery/operators" element={<FactoryOperatorsPage />} />
       <Route path="embroidery/job-bills" element={<FactoryJobBillsPage />} />
+      <Route path="embroidery/cash" element={<FactoryCashPage />} />
+      <Route path="embroidery/attendance" element={<FactoryAttendancePage />} />
+      <Route path="embroidery/expenses" element={<FactoryExpensesPage />} />
       <Route path="embroidery/accounts" element={<FactoryAccountsPage />} />
+      <Route path="embroidery/assistant" element={<EmbroideryAiAssistantPage />} />
       <Route path="embroidery/payroll" element={<FactoryPayrollPage />} />
       <Route path="embroidery/piece-rate" element={<PieceRatePage />} />
       <Route path="embroidery/mis" element={<FactoryMisPage />} />

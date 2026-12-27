@@ -436,3 +436,73 @@ export const factoryDesignAiAnalyzeSchema = z.object({
   hint: z.string().max(500).optional().nullable(),
 });
 export type FactoryDesignAiAnalyze = z.infer<typeof factoryDesignAiAnalyzeSchema>;
+
+export const factoryCashMovementTypeSchema = z.enum(["cash_in", "cash_out", "paid_in", "paid_out"]);
+export type FactoryCashMovementType = z.infer<typeof factoryCashMovementTypeSchema>;
+
+export const openFactoryCashSessionSchema = z.object({
+  branchId: z.string().uuid(),
+  openingFloatPkr: z.number().int().nonnegative().default(0),
+  notes: z.string().max(2000).optional().nullable(),
+});
+export type OpenFactoryCashSession = z.infer<typeof openFactoryCashSessionSchema>;
+
+export const closeFactoryCashSessionSchema = z.object({
+  countedCashPkr: z.number().int().nonnegative(),
+  notes: z.string().max(2000).optional().nullable(),
+});
+export type CloseFactoryCashSession = z.infer<typeof closeFactoryCashSessionSchema>;
+
+export const createFactoryCashMovementSchema = z.object({
+  branchId: z.string().uuid(),
+  type: factoryCashMovementTypeSchema,
+  amountPkr: z.number().int().positive(),
+  reason: z.string().max(500).optional().nullable(),
+  partyId: z.string().uuid().optional().nullable(),
+  movementDate: z.string().min(8).max(32).optional(),
+  recordExpense: z.boolean().optional(),
+  expenseCategory: z.string().max(80).optional().nullable(),
+});
+export type CreateFactoryCashMovement = z.infer<typeof createFactoryCashMovementSchema>;
+
+export const collectFactoryJobBillSchema = z.object({
+  amountPkr: z.number().int().positive(),
+  payMode: z.enum(["cash", "bank"]).default("cash"),
+  collectionDate: z.string().min(8).max(32).optional(),
+  notes: z.string().max(2000).optional().nullable(),
+});
+export type CollectFactoryJobBill = z.infer<typeof collectFactoryJobBillSchema>;
+
+export const factoryReportKindSchema = z.enum([
+  "daily",
+  "cash-daybook",
+  "in-out",
+  "user-wise",
+  "operator-wise",
+  "party-outstanding",
+  "party-statement",
+  "job-bills",
+  "expenses",
+  "deliveries",
+  "stock",
+  "qc",
+  "payroll",
+  "attendance",
+]);
+export type FactoryReportKind = z.infer<typeof factoryReportKindSchema>;
+
+export const factoryAttendanceClockActionSchema = z.enum(["in", "out", "absent", "leave", "half", "save"]);
+export type FactoryAttendanceClockAction = z.infer<typeof factoryAttendanceClockActionSchema>;
+
+export const clockFactoryAttendanceSchema = z.object({
+  branchId: z.string().uuid(),
+  operatorId: z.string().uuid(),
+  attendDate: z.string().min(8).max(32).optional(),
+  shift: z.enum(["day", "night", "general"]).default("day"),
+  action: factoryAttendanceClockActionSchema,
+  checkInAt: z.string().max(40).optional().nullable(),
+  checkOutAt: z.string().max(40).optional().nullable(),
+  overtimeHours: z.number().nonnegative().max(24).optional(),
+  notes: z.string().max(500).optional().nullable(),
+});
+export type ClockFactoryAttendance = z.infer<typeof clockFactoryAttendanceSchema>;

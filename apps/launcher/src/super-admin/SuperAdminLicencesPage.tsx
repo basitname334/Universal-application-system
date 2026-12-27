@@ -55,6 +55,7 @@ export function SuperAdminLicencesPage(): JSX.Element {
   const [praFakeEnabled, setPraFakeEnabled] = useState(false);
   const [praRealEnabled, setPraRealEnabled] = useState(false);
   const [aiCameraMonitoringAllowed, setAiCameraMonitoringAllowed] = useState(false);
+  const [embroideryAiAllowed, setEmbroideryAiAllowed] = useState(false);
   const [modulesMsg, setModulesMsg] = useState<string | null>(null);
   const [taxMsg, setTaxMsg] = useState<string | null>(null);
   const [licenceMsg, setLicenceMsg] = useState<string | null>(null);
@@ -92,6 +93,7 @@ export function SuperAdminLicencesPage(): JSX.Element {
         praFakeEnabled,
         praRealEnabled,
         aiCameraMonitoringAllowed,
+        embroideryAiAllowed,
       }),
     onSuccess: async (saved) => {
       setFbrEnabled(Boolean(saved.fbrEnabled));
@@ -99,8 +101,9 @@ export function SuperAdminLicencesPage(): JSX.Element {
       setPraFakeEnabled(pra.praFakeEnabled);
       setPraRealEnabled(pra.praRealEnabled);
       setAiCameraMonitoringAllowed(Boolean(saved.aiCameraMonitoringAllowed));
+      setEmbroideryAiAllowed(Boolean(saved.embroideryAiAllowed));
       setTaxMsg(
-        `Saved: FBR ${saved.fbrEnabled ? "ON" : "OFF"} · PRA ${pra.praEnabled ? "ON" : "OFF"} (fake ${pra.praFakeEnabled ? "ON" : "OFF"} / real ${pra.praRealEnabled ? "ON" : "OFF"}) · AI Camera ${saved.aiCameraMonitoringAllowed ? "UNLOCKED (admin email/password)" : "LOCKED"}`,
+        `Saved: FBR ${saved.fbrEnabled ? "ON" : "OFF"} · PRA ${pra.praEnabled ? "ON" : "OFF"} (fake ${pra.praFakeEnabled ? "ON" : "OFF"} / real ${pra.praRealEnabled ? "ON" : "OFF"}) · AI Camera ${saved.aiCameraMonitoringAllowed ? "UNLOCKED (admin email/password)" : "LOCKED"} · Embroidery AI ${saved.embroideryAiAllowed ? "ON" : "OFF"}`,
       );
       await qc.invalidateQueries({ queryKey: ["platform", "businesses"] });
     },
@@ -190,6 +193,7 @@ export function SuperAdminLicencesPage(): JSX.Element {
     praFakeEnabled?: boolean;
     praRealEnabled?: boolean;
     aiCameraMonitoringAllowed?: boolean;
+    embroideryAiAllowed?: boolean;
   }, tab: ManageTab = "licence") {
     setExpanded(b.id);
     setManageTab(tab);
@@ -209,6 +213,7 @@ export function SuperAdminLicencesPage(): JSX.Element {
     setPraFakeEnabled(pra.praFakeEnabled);
     setPraRealEnabled(pra.praRealEnabled);
     setAiCameraMonitoringAllowed(Boolean(b.aiCameraMonitoringAllowed));
+    setEmbroideryAiAllowed(Boolean(b.embroideryAiAllowed));
     setPaidBy(b.adminEmail ?? "");
     setAmount("0");
     setNote("");
@@ -719,6 +724,29 @@ export function SuperAdminLicencesPage(): JSX.Element {
                                 </span>
                               </span>
                             </label>
+                            {b.systemType === "embroidery" ? (
+                              <label
+                                className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 text-sm ${
+                                  embroideryAiAllowed
+                                    ? "border-emerald-400/70 bg-emerald-50/60 dark:border-emerald-800 dark:bg-emerald-950/30"
+                                    : "border-slate-200 dark:border-white/15"
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  className="mt-1 h-4 w-4"
+                                  checked={embroideryAiAllowed}
+                                  onChange={(e) => setEmbroideryAiAllowed(e.target.checked)}
+                                />
+                                <span>
+                                  <span className="font-semibold">Embroidery AI</span>
+                                  <span className={`mt-1 block text-xs ${mutedClass}`}>
+                                    Super Admin ON/OFF for this factory. Chat, insights, widget, and
+                                    Design AI stay hidden while this is off.
+                                  </span>
+                                </span>
+                              </label>
+                            ) : null}
                           </div>
                           {taxMsg ? (
                             <p className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">

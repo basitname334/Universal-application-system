@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { createFactoryJobBill, fetchFactoryJobBills, fetchFactoryParties } from "../api/factory";
+import { collectFactoryJobBill, createFactoryJobBill, fetchFactoryJobBills, fetchFactoryParties } from "../api/factory";
 import { useEmbroideryAccess, useInvalidateEmbroidery } from "../hooks/useEmbroidery";
 import { EmbButton, EmbDataTable, EmbField, EmbInput, EmbPageShell, EmbPanel, EmbSelect } from "../ui/EmbUi";
 import { EmbListFilters, filterByDateRange, filterBySearch, filterByStatus } from "../ui/EmbListFilters";
@@ -20,6 +20,9 @@ export function FactoryJobBillsPage(): JSX.Element {
   const [listStatus, setListStatus] = useState("");
   const [listDateFrom, setListDateFrom] = useState("");
   const [listDateTo, setListDateTo] = useState("");
+  const [collectId, setCollectId] = useState("");
+  const [collectAmount, setCollectAmount] = useState("");
+  const [collectMode, setCollectMode] = useState<"cash" | "bank">("cash");
 
   const partiesQuery = useQuery({
     queryKey: ["embroidery", "factory", "parties", branchId],
@@ -49,6 +52,20 @@ export function FactoryJobBillsPage(): JSX.Element {
       setTaxPkr("0");
       setDefectDeductionPkr("0");
       setDiscountPkr("0");
+      invalidate(["factory"]);
+      void listQuery.refetch();
+    },
+  });
+
+  const collectMutation = useMutation({
+    mutationFn: () =>
+      collectFactoryJobBill(collectId, {
+        amountPkr: Math.max(1, Math.round(Number(collectAmount) || 0)),
+        payMode: collectMode,
+      }),
+    onSuccess: () => {
+      setCollectId("");
+      setCollectAmount("");
       invalidate(["factory"]);
       void listQuery.refetch();
     },
@@ -90,7 +107,8 @@ export function FactoryJobBillsPage(): JSX.Element {
       subtitle="Invoice job-work to parties — amount, tax, defect deduction, discount."
       error={
         (listQuery.error instanceof Error ? listQuery.error.message : null) ??
-        (createMutation.error instanceof Error ? createMutation.error.message : null)
+        (createMutation.error instanceof Error ? createMutation.error.message : null) ??
+        (collectMutation.error instanceof Error ? collectMutation.error.message : null)
       }
     >
       <EmbPanel title="New job bill">
@@ -179,9 +197,57 @@ export function FactoryJobBillsPage(): JSX.Element {
             },
             { key: "discountPkr", header: "Discount", render: (r) => Number(r.discountPkr ?? 0).toLocaleString() },
             { key: "status", header: "Status" },
+            {
+              key: "collect",
+              header: "Collect",
+              render: (r) =>
+                r.status === "paid" ? (
+                  "Paid"
+                ) : (
+                  <EmbButton
+                    variant="secondary"
+                    onClick={() => {
+                      setCollectId(r.id);
+                      const net = Math.max(
+                        0,
+                        Number(r.amountPkr) +
+                          Number(r.taxPkr ?? 0) -
+                          Number(r.defectDeductionPkr ?? 0) -
+                          Number(r.discountPkr ?? 0),
+                      );
+                      setCollectAmount(String(net));
+                    }}
+                  >
+                    Collect
+                  </EmbButton>
+                ),
+            },
           ]}
         />
       </EmbPanel>
+      {collectId ? (
+        <EmbPanel title="Collect bill">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <EmbField label="Amount (PKR)">
+              <EmbInput type="number" value={collectAmount} onChange={(e) => setCollectAmount(e.target.value)} />
+            </EmbField>
+            <EmbField label="Pay mode">
+              <EmbSelect value={collectMode} onChange={(e) => setCollectMode(e.target.value as "cash" | "bank")}>
+                <option value="cash">Cash</option>
+                <option value="bank">Bank</option>
+              </EmbSelect>
+            </EmbField>
+            <div className="flex items-end gap-2">
+              <EmbButton disabled={!collectAmount || collectMutation.isPending} onClick={() => collectMutation.mutate()}>
+                Save collection
+              </EmbButton>
+              <EmbButton variant="secondary" onClick={() => setCollectId("")}>
+                Cancel
+              </EmbButton>
+            </div>
+          </div>
+        </EmbPanel>
+      ) : null}
     </EmbPageShell>
   );
 }

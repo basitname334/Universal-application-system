@@ -24,16 +24,22 @@ function qs(branchId?: string | null, extra?: Record<string, string | undefined>
   return s ? `?${s}` : "";
 }
 
+async function readJson(res: Response): Promise<unknown> {
+  const text = await res.text();
+  if (!text.trim()) return null;
+  return JSON.parse(text) as unknown;
+}
+
 async function getJson(path: string, fallback: string): Promise<unknown> {
   const res = await authFetch(path);
   if (!res.ok) await parseError(res, fallback);
-  return res.json();
+  return readJson(res);
 }
 
 async function postJson(path: string, body: unknown, fallback: string): Promise<unknown> {
   const res = await authFetch(path, { method: "POST", body: JSON.stringify(body) });
   if (!res.ok) await parseError(res, fallback);
-  return res.json();
+  return readJson(res);
 }
 
 export async function fetchFactoryParties(branchId?: string | null, kind?: string) {
@@ -163,6 +169,85 @@ export async function fetchFactoryPacking(branchId?: string | null) {
 }
 export async function createFactoryPacking(body: Record<string, unknown>) {
   return postJson("/v1/factory/packing", body, "Failed to create packing");
+}
+
+export async function fetchFactoryCashSession(branchId?: string | null) {
+  return (await getJson(
+    `/v1/factory/cash/session${qs(branchId)}`,
+    "Failed to load cash session",
+  )) as Record<string, unknown> | null;
+}
+
+export async function fetchFactoryCashSessions(branchId?: string | null) {
+  return (await getJson(
+    `/v1/factory/cash/sessions${qs(branchId)}`,
+    "Failed to load shifts",
+  )) as Array<Record<string, unknown>>;
+}
+
+export async function openFactoryCashSession(body: Record<string, unknown>) {
+  return postJson("/v1/factory/cash/sessions", body, "Failed to open cash session");
+}
+
+export async function closeFactoryCashSession(id: string, body: Record<string, unknown>) {
+  return postJson(`/v1/factory/cash/sessions/${id}/close`, body, "Failed to close cash session");
+}
+
+export async function fetchFactoryCashMovements(
+  branchId?: string | null,
+  from?: string,
+  to?: string,
+) {
+  return (await getJson(
+    `/v1/factory/cash/movements${qs(branchId, { from, to })}`,
+    "Failed to load cash movements",
+  )) as Array<Record<string, unknown>>;
+}
+
+export async function createFactoryCashMovement(body: Record<string, unknown>) {
+  return postJson("/v1/factory/cash/movements", body, "Failed to record cash movement");
+}
+
+export async function fetchFactoryAttendanceBoard(
+  branchId?: string | null,
+  date?: string,
+  shift?: string,
+) {
+  return (await getJson(
+    `/v1/factory/attendance${qs(branchId, { date, shift })}`,
+    "Failed to load attendance",
+  )) as Record<string, unknown>;
+}
+
+export async function fetchFactoryAttendanceHistory(
+  branchId?: string | null,
+  from?: string,
+  to?: string,
+  operatorId?: string,
+) {
+  return (await getJson(
+    `/v1/factory/attendance/history${qs(branchId, { from, to, operatorId })}`,
+    "Failed to load attendance history",
+  )) as Array<Record<string, unknown>>;
+}
+
+export async function clockFactoryAttendance(body: Record<string, unknown>) {
+  return postJson("/v1/factory/attendance/clock", body, "Failed to save attendance");
+}
+
+export async function collectFactoryJobBill(id: string, body: Record<string, unknown>) {
+  return postJson(`/v1/factory/job-bills/${id}/collect`, body, "Failed to collect bill");
+}
+
+export async function fetchFactoryReport(
+  kind: string,
+  branchId: string,
+  extra?: Record<string, string | undefined>,
+) {
+  return (await getJson(
+    `/v1/factory/reports/${encodeURIComponent(kind)}${qs(branchId, extra)}`,
+    "Failed to load report",
+  )) as Record<string, unknown>;
 }
 
 export async function analyzeDesignWithAi(body: Record<string, unknown>) {

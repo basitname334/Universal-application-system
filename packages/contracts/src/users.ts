@@ -266,7 +266,7 @@ export const POPS_ROLE_TEMPLATES: RoleTemplate[] = [
   {
     id: "accountant",
     label: "Accountant",
-    permissions: ["pops.read", "pops.accounting.manage", "pops.closing.report"],
+    permissions: ["pops.read", "pops.accounting.manage", "pops.closing.report", "embroidery.read", "embroidery.manage"],
     capabilities: {
       "pops.pos.void": "deny",
       "pops.pos.discount": "deny",

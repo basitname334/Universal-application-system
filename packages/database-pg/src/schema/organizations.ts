@@ -68,6 +68,8 @@ export const organizations = pgTable("organizations", {
   aiCameraMonitoringAllowed: boolean("ai_camera_monitoring_allowed").notNull().default(false),
   /** Org Admin Active: AI Camera Monitoring on/off (org-wide, all branches). */
   aiCameraMonitoringEnabled: boolean("ai_camera_monitoring_enabled").notNull().default(false),
+  /** Super Admin: unlock Embroidery AI assistant / Design AI for this business. */
+  embroideryAiAllowed: boolean("embroidery_ai_allowed").notNull().default(false),
   createdBy: uuid("created_by"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

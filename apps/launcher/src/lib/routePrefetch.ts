@@ -93,6 +93,15 @@ export function prefetchPopsPath(to: string): void {
   }
   if (path.startsWith("embroidery")) {
     warm("emb-dash", () => import("../embroidery/pages/EmbroideryDashboardPage"));
+    if (path.includes("cash")) {
+      warm("emb-cash", () => import("../embroidery/pages/FactoryCashPage"));
+    }
+    if (path.includes("reports")) {
+      warm("emb-reports", () => import("../embroidery/pages/ReportsPage"));
+    }
+    if (path.includes("assistant")) {
+      warm("emb-assistant", () => import("../embroidery/pages/EmbroideryAiAssistantPage"));
+    }
     return;
   }
   if (path.startsWith("taqreeb")) {

@@ -29,6 +29,7 @@ import { LicencePaymentAlertBanner } from "../components/LicencePaymentAlertBann
 import { BranchAutoConnect } from "../components/BranchAutoConnect";
 import { BranchPrintBootstrap } from "../components/BranchPrintBootstrap";
 import { RestaurantAiFloatingWidget } from "../components/RestaurantAiFloatingWidget";
+import { EmbroideryAiFloatingWidget } from "../../embroidery/components/EmbroideryAiFloatingWidget";
 import { UserProfileMenu } from "../components/UserProfileMenu";
 import { IconSparkles } from "../components/restaurantAiIcons";
 import { fetchBusinessProfile } from "../api/operations";
@@ -490,6 +491,7 @@ export function PopsShell(): JSX.Element {
         </main>
       </div>
       {isRestaurantFamilySystem(systemId) ? <RestaurantAiFloatingWidget /> : null}
+      {systemId === "embroidery" ? <EmbroideryAiFloatingWidget /> : null}
     </div>
   );
 }

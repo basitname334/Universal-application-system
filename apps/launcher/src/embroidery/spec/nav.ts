@@ -63,7 +63,7 @@ export const embroideryNavItems: PopsNavItem[] = [
     type: "group",
     label: "HR & payroll depth",
     children: [
-      { path: "embroidery/attendance", label: "Attendance" },
+      { path: "embroidery/attendance", label: "Attendance / overtime" },
       { path: "embroidery/leave", label: "Leave register" },
       { path: "embroidery/salary-slips", label: "Salary slips" },
       { path: "embroidery/piece-rate", label: "Piece-rate entries" },
@@ -75,8 +75,9 @@ export const embroideryNavItems: PopsNavItem[] = [
     label: "Office / accountant",
     children: [
       { path: "embroidery/job-bills", label: "Job bills" },
+      { path: "embroidery/cash", label: "Paisa / kharcha / shift" },
       { path: "embroidery/accounts", label: "Party / cash / bank" },
-      { path: "embroidery/expenses", label: "Factory expenses" },
+      { path: "embroidery/expenses", label: "Kharcha" },
       { path: "embroidery/maintenance-logs", label: "Machine maintenance" },
       { path: "embroidery/job-costing", label: "Job costing" },
     ],
@@ -87,6 +88,7 @@ export const embroideryNavItems: PopsNavItem[] = [
     children: [
       { path: "embroidery/mis", label: "Factory MIS" },
       { path: "embroidery/reports", label: "Factory reports" },
+      { path: "embroidery/assistant", label: "Embroidery AI" },
       { path: "auth", label: "Users & roles" },
       { path: "settings", label: "Factory settings" },
     ],

@@ -28,6 +28,9 @@ export function createPgDb(connectionString: string): { db: PlatformPgDb; pool: 
     idleTimeoutMillis: Number(process.env.DATABASE_IDLE_TIMEOUT_MS ?? 30_000),
     ssl: poolSsl(connectionString),
   });
+  pool.on("error", (err) => {
+    console.error("[pg] idle client error", err instanceof Error ? err.message : err);
+  });
   const db = drizzle(pool, { schema });
   return { db, pool };
 }

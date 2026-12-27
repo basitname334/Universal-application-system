@@ -236,13 +236,6 @@ export function AzraMarketingPage(): JSX.Element {
         </div>
       </section>
 
-      <figure className="azra-shot-wide" data-reveal>
-        <img src="/azra-landing/01-dashboard.png" alt="Azra OS operations dashboard with live sales and kitchen orders" />
-      </figure>
-      <figure className="azra-shot-wide" data-reveal>
-        <img src="/azra-landing/02-pos.png" alt="Azra OS restaurant POS with a live dine-in order" />
-      </figure>
-
       <p className="azra-trust" data-reveal>BUILT FOR RESTAURANTS, CAFES, BBQ, AND MULTI-BRANCH GROUPS</p>
       <div className="azra-logo-row">
         {["POS", "KOT", "QR", "Stock", "Accounts", "HR", "AI"].map((label, index) => (
@@ -302,19 +295,16 @@ export function AzraMarketingPage(): JSX.Element {
         <p className="lead" data-reveal>Counter, waiter, kitchen, and owner each get the screen they need.</p>
         <div className="azra-quote-grid">
           <blockquote className="azra-card azra-quote" data-reveal>
-            <img src="/azra-landing/04-kitchen.png" alt="Kitchen Kanban with live tickets" />
             “POS, kitchen tickets, and table QR finally sit in one place. The counter is faster and
             the kitchen sees every order.”
             <footer>Restaurant owner · dine-in + takeaway</footer>
           </blockquote>
           <blockquote className="azra-card azra-quote" data-reveal>
-            <img src="/azra-landing/10-waiter.png" alt="Waiter floor with tables and ready tickets" />
             “Waiter floor and guest QR calls cut the running around. Reservations and delivery stay
             on the same system.”
             <footer>Floor manager · multi-hall restaurant</footer>
           </blockquote>
           <blockquote className="azra-card azra-quote" data-reveal>
-            <img src="/azra-landing/05-azra-ai.png" alt="AZRA AI answering today's sales" />
             “Stock deducts from recipes, accounts pick up the bills, and AZRA AI answers the daily
             sales questions.”
             <footer>Operations lead · growing group</footer>
@@ -328,7 +318,6 @@ export function AzraMarketingPage(): JSX.Element {
         <div className="azra-prod-grid">
           {PRODUCTS.map((product, index) => (
             <article className="azra-card" data-reveal key={product.title} style={{ transitionDelay: `${(index % 3) * 70}ms` }}>
-              <img src={product.image} alt={product.title} />
               <h3>{product.title}</h3>
               <p>{product.copy}</p>
             </article>
@@ -341,13 +330,12 @@ export function AzraMarketingPage(): JSX.Element {
         <p className="lead" data-reveal>Cafes, BBQ, fine dine, food courts, and chains can start from the same demo.</p>
         <div className="azra-eco-grid">
           {[
-            ["Restaurants", "Full POS, tables, kitchen, QR, and accounts.", "/azra-landing/02-pos.png"],
-            ["Cafes", "Fast counter sales, takeaway, and simple stock.", "/azra-landing/18-menu.png"],
-            ["BBQ & fast food", "Kitchen routing, delivery, and rider status.", "/azra-landing/04-kitchen.png"],
-            ["Chains", "Multi-branch transfers, pricing, and consolidated sales.", "/azra-landing/20-multi-branch.png"],
-          ].map(([title, copy, image], index) => (
+            ["Restaurants", "Full POS, tables, kitchen, QR, and accounts."],
+            ["Cafes", "Fast counter sales, takeaway, and simple stock."],
+            ["BBQ & fast food", "Kitchen routing, delivery, and rider status."],
+            ["Chains", "Multi-branch transfers, pricing, and consolidated sales."],
+          ].map(([title, copy], index) => (
             <article className="azra-card" data-reveal key={title} style={{ transitionDelay: `${index * 70}ms` }}>
-              <img src={image} alt={title} />
               <h3>{title}</h3>
               <p>{copy}</p>
             </article>
