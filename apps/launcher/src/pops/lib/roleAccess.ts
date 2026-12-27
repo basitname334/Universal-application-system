@@ -215,26 +215,7 @@ export function erpEntryPathForRole(
     }
   }
   if (systemId === "embroidery") {
-    switch (role) {
-      case "accountant":
-        return "/pops/embroidery/cash";
-      case "hr":
-        return "/pops/embroidery/payroll";
-      case "manager":
-      case "production_manager":
-        return "/pops/embroidery/production";
-      case "digitizer":
-        return "/pops/embroidery/designs";
-      case "machine_operator":
-        return "/pops/embroidery/machines";
-      case "qc":
-        return "/pops/embroidery/qc";
-      case "cashier":
-        return "/pops/embroidery/jobs";
-      case "admin":
-      default:
-        return "/pops/embroidery/dashboard";
-    }
+    return "/pops/embroidery/dashboard";
   }
 
   switch (role) {
