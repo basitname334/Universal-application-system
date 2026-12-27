@@ -202,7 +202,11 @@ export function QcPage(): JSX.Element {
           { key: "claimSide", header: "Claim", render: (r) => String(r.claimSide ?? "—") },
           { key: "quantity", header: "Qty" },
           { key: "defectCode", header: "Defect", render: (r) => r.defectCode ?? "—" },
-          { key: "jobId", header: "Job", render: (r) => r.jobId.slice(0, 8) },
+          {
+            key: "jobId",
+            header: "Job",
+            render: (r) => (jobsQuery.data ?? []).find((j) => j.id === r.jobId)?.jobNumber ?? "—",
+          },
           { key: "createdAt", header: "When", render: (r) => r.createdAt.slice(0, 16).replace("T", " ") },
         ]}
         />

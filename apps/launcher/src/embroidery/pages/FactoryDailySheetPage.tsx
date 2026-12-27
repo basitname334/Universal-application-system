@@ -1,6 +1,12 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { createFactoryDailySheet, fetchFactoryDailySheets, fetchFactoryOperators } from "../api/factory";
+import { useEffect, useState } from "react";
+import {
+  createFactoryDailySheet,
+  fetchFactoryDailySheets,
+  fetchFactoryOperators,
+  fetchFactoryShiftSettings,
+} from "../api/factory";
+import { shiftLabel } from "../lib/shifts";
 import { fetchEmbroideryJobs, fetchEmbroideryMachines } from "../api/embroidery";
 import { useEmbroideryAccess, useInvalidateEmbroidery } from "../hooks/useEmbroidery";
 import { EmbButton, EmbDataTable, EmbField, EmbInput, EmbPageShell, EmbPanel, EmbSelect } from "../ui/EmbUi";
@@ -37,6 +43,16 @@ export function FactoryDailySheetPage(): JSX.Element {
     queryKey: ["embroidery", "factory", "operators", branchId],
     queryFn: () => fetchFactoryOperators(branchId),
   });
+  const settingsQuery = useQuery({
+    queryKey: ["embroidery", "factory", "shift-settings", branchId],
+    enabled: Boolean(branchId),
+    queryFn: () => fetchFactoryShiftSettings(branchId),
+  });
+  const shiftsPerDay = settingsQuery.data?.shiftsPerDay === 2 ? 2 : 1;
+
+  useEffect(() => {
+    if (shiftsPerDay === 1 && shift !== "day") setShift("day");
+  }, [shiftsPerDay, shift]);
   const jobsQuery = useQuery({
     queryKey: ["embroidery", "jobs", branchId],
     enabled: Boolean(branchId),
@@ -127,10 +143,14 @@ export function FactoryDailySheetPage(): JSX.Element {
                     <EmbInput type="date" value={sheetDate} onChange={(e) => setSheetDate(e.target.value)} />
                   </EmbField>
                   <EmbField label="Shift">
-                    <EmbSelect value={shift} onChange={(e) => setShift(e.target.value as "day" | "night")}>
-                      <option value="day">Day</option>
-                      <option value="night">Night</option>
-                    </EmbSelect>
+                    {shiftsPerDay === 2 ? (
+                      <EmbSelect value={shift} onChange={(e) => setShift(e.target.value as "day" | "night")}>
+                        <option value="day">Day</option>
+                        <option value="night">Night</option>
+                      </EmbSelect>
+                    ) : (
+                      <EmbInput value="Day" readOnly />
+                    )}
                   </EmbField>
                   <EmbField label="Machine">
                     <EmbSelect value={machineId} onChange={(e) => setMachineId(e.target.value)}>
@@ -215,7 +235,7 @@ export function FactoryDailySheetPage(): JSX.Element {
           rows={filteredRows}
           columns={[
             { key: "sheetDate", header: "Date" },
-            { key: "shift", header: "Shift" },
+            { key: "shift", header: "Shift", render: (r) => shiftLabel(r.shift) },
             { key: "status", header: "Status" },
             {
               key: "stitches",

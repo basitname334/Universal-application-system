@@ -1,11 +1,14 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   clockFactoryAttendance,
   fetchFactoryAttendanceBoard,
   fetchFactoryAttendanceHistory,
+  fetchFactoryShiftSettings,
+  saveFactoryShiftSettings,
 } from "../api/factory";
 import { useEmbroideryAccess, useInvalidateEmbroidery } from "../hooks/useEmbroidery";
+import { shiftLabel, type FactoryWorkShift } from "../lib/shifts";
 import {
   EmbButton,
   EmbDataTable,
@@ -58,12 +61,23 @@ type BoardRow = {
 };
 
 export function FactoryAttendancePage(): JSX.Element {
-  const { branchId } = useEmbroideryAccess();
+  const { branchId, canManage } = useEmbroideryAccess();
   const invalidate = useInvalidateEmbroidery();
   const [date, setDate] = useState(todayKey());
-  const [shift, setShift] = useState("day");
+  const [shift, setShift] = useState<FactoryWorkShift>("day");
   const [historyFrom, setHistoryFrom] = useState(shiftDate(todayKey(), -6));
   const [times, setTimes] = useState<Record<string, { inTime: string; outTime: string; ot: string }>>({});
+
+  const settingsQuery = useQuery({
+    queryKey: ["embroidery", "factory", "shift-settings", branchId],
+    enabled: Boolean(branchId),
+    queryFn: () => fetchFactoryShiftSettings(branchId),
+  });
+  const shiftsPerDay = settingsQuery.data?.shiftsPerDay === 2 ? 2 : 1;
+
+  useEffect(() => {
+    if (shiftsPerDay === 1 && shift !== "day") setShift("day");
+  }, [shiftsPerDay, shift]);
 
   const boardQuery = useQuery({
     queryKey: ["embroidery", "factory", "attendance-board", branchId, date, shift],
@@ -82,6 +96,14 @@ export function FactoryAttendancePage(): JSX.Element {
       invalidate(["factory"]);
       void boardQuery.refetch();
       void historyQuery.refetch();
+    },
+  });
+  const saveSettingsMut = useMutation({
+    mutationFn: (next: 1 | 2) => saveFactoryShiftSettings({ branchId: branchId!, shiftsPerDay: next }),
+    onSuccess: () => {
+      invalidate(["factory"]);
+      void settingsQuery.refetch();
+      void boardQuery.refetch();
     },
   });
 
@@ -130,6 +152,8 @@ export function FactoryAttendancePage(): JSX.Element {
       subtitle="Har din operator ka aaya / gaya time, overtime, aur hazri."
       error={
         (boardQuery.error instanceof Error ? boardQuery.error.message : null) ??
+        (settingsQuery.error instanceof Error ? settingsQuery.error.message : null) ??
+        (saveSettingsMut.error instanceof Error ? saveSettingsMut.error.message : null) ??
         (clockMut.error instanceof Error ? clockMut.error.message : null)
       }
     >
@@ -144,12 +168,25 @@ export function FactoryAttendancePage(): JSX.Element {
           <EmbField label="Date">
             <EmbInput type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </EmbField>
-          <EmbField label="Shift">
-            <EmbSelect value={shift} onChange={(e) => setShift(e.target.value)}>
-              <option value="day">Day</option>
-              <option value="night">Night</option>
-              <option value="general">General</option>
+          <EmbField label="1 din mein shift">
+            <EmbSelect
+              value={String(shiftsPerDay)}
+              disabled={!canManage || saveSettingsMut.isPending || settingsQuery.isLoading}
+              onChange={(e) => saveSettingsMut.mutate(e.target.value === "2" ? 2 : 1)}
+            >
+              <option value="1">1 shift</option>
+              <option value="2">2 shifts (Day aur Night)</option>
             </EmbSelect>
+          </EmbField>
+          <EmbField label="Shift">
+            {shiftsPerDay === 2 ? (
+              <EmbSelect value={shift} onChange={(e) => setShift(e.target.value as FactoryWorkShift)}>
+                <option value="day">Day</option>
+                <option value="night">Night</option>
+              </EmbSelect>
+            ) : (
+              <EmbInput value="Day" readOnly />
+            )}
           </EmbField>
           <div className="flex items-end gap-2">
             <EmbButton variant="secondary" onClick={() => setDate((d) => shiftDate(d, -1))}>
@@ -253,7 +290,7 @@ export function FactoryAttendancePage(): JSX.Element {
           columns={[
             { key: "attendDate", header: "Date" },
             { key: "operatorName", header: "Operator" },
-            { key: "shift", header: "Shift" },
+            { key: "shift", header: "Shift", render: (r) => shiftLabel(r.shift) },
             { key: "checkInAt", header: "Aaya", render: (r) => clockLabel(r.checkInAt) },
             { key: "checkOutAt", header: "Gaya", render: (r) => clockLabel(r.checkOutAt) },
             { key: "hours", header: "Hours" },

@@ -6,6 +6,7 @@ import {
   fetchEmbroideryJobs,
   fetchEmbroideryOrders,
 } from "../api/embroidery";
+import { fetchFactoryParties } from "../api/factory";
 import { useEmbroideryAccess } from "../hooks/useEmbroidery";
 import { EmbButton, EmbField, EmbPageShell, EmbPanel, EmbSelect } from "../ui/EmbUi";
 
@@ -35,6 +36,10 @@ export function FactoryReceiptPage(): JSX.Element {
     enabled: Boolean(branchId),
     queryFn: () => fetchEmbroideryOrders(branchId),
   });
+  const partiesQuery = useQuery({
+    queryKey: ["embroidery", "factory", "parties", branchId, "customer"],
+    queryFn: () => fetchFactoryParties(branchId, "customer"),
+  });
 
   const job = useMemo(
     () => (jobsQuery.data ?? []).find((j) => j.id === jobId) ?? null,
@@ -52,6 +57,14 @@ export function FactoryReceiptPage(): JSX.Element {
     if (!job?.customerOrderId) return null;
     return (ordersQuery.data ?? []).find((o) => o.id === job.customerOrderId) ?? null;
   }, [ordersQuery.data, job]);
+
+  const customerName = useMemo(() => {
+    if (!order?.customerId) return null;
+    const party = ((partiesQuery.data ?? []) as Array<{ id: string; name: string }>).find(
+      (p) => p.id === order.customerId,
+    );
+    return party?.name ?? null;
+  }, [order, partiesQuery.data]);
 
   const printedAt = new Date().toLocaleString();
 
@@ -97,7 +110,7 @@ export function FactoryReceiptPage(): JSX.Element {
               <option value="">Latest / none</option>
               {(deliveriesQuery.data ?? []).map((d) => (
                 <option key={d.id} value={d.id}>
-                  {(d.challanNumber || d.id.slice(0, 8)) +
+                  {(d.challanNumber || "Delivery") +
                     ` · qty ${d.deliveredQty}` +
                     (d.invoiceRef ? ` · ${d.invoiceRef}` : "")}
                 </option>
@@ -139,7 +152,7 @@ export function FactoryReceiptPage(): JSX.Element {
                 Customer / order
               </div>
               <div className="mt-1 text-sm font-semibold">
-                {order?.customerId ? `Customer ${order.customerId.slice(0, 8)}…` : "Walk-in / floor job"}
+                {customerName || (order ? "Customer" : "Walk-in / floor job")}
               </div>
               {order?.orderNumber ? (
                 <div className="text-sm text-slate-600 dark:text-slate-400">

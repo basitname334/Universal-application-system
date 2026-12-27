@@ -12,8 +12,11 @@ import {
   fetchFactoryCashMovements,
   fetchFactoryCashSession,
   fetchFactoryMis,
+  fetchFactoryShiftSettings,
   openFactoryCashSession,
+  saveFactoryShiftSettings,
 } from "../api/factory";
+import { shiftLabel, type FactoryWorkShift } from "../lib/shifts";
 import { fetchEmbroideryAiInsights, fetchEmbroideryAiStatus } from "../api/embroideryAi";
 import { embroideryNavItems } from "../spec/nav";
 import { usePopsStore } from "../../stores/popsStore";
@@ -25,7 +28,9 @@ import {
   EmbDataTable,
   EmbKpiCard,
   EmbPageShell,
+  EmbField,
   EmbPanel,
+  EmbSelect,
   EmbStatusBadge,
 } from "../ui/EmbUi";
 
@@ -103,6 +108,7 @@ export function EmbroideryDashboardPage(): JSX.Element {
   const invalidate = useInvalidateEmbroidery();
   const today = todayKey();
   const [nowLabel, setNowLabel] = useState(clockNow);
+  const [workShift, setWorkShift] = useState<FactoryWorkShift>("day");
   const permissions = claims?.permissions ?? [];
   const navAllowlist = claims?.navAllowlist ?? null;
   const canManageMoney =
@@ -149,10 +155,22 @@ export function EmbroideryDashboardPage(): JSX.Element {
     queryFn: () => fetchFactoryCashMovements(branchId, today, today),
     refetchInterval: REFRESH_MS,
   });
-  const attendanceQuery = useQuery({
-    queryKey: ["embroidery", "factory", "attendance-board", branchId, today, "day"],
+  const shiftSettingsQuery = useQuery({
+    queryKey: ["embroidery", "factory", "shift-settings", branchId],
     enabled: Boolean(branchId),
-    queryFn: () => fetchFactoryAttendanceBoard(branchId, today, "day"),
+    queryFn: () => fetchFactoryShiftSettings(branchId),
+    refetchInterval: REFRESH_MS,
+  });
+  const shiftsPerDay = shiftSettingsQuery.data?.shiftsPerDay === 2 ? 2 : 1;
+
+  useEffect(() => {
+    if (shiftsPerDay === 1 && workShift !== "day") setWorkShift("day");
+  }, [shiftsPerDay, workShift]);
+
+  const attendanceQuery = useQuery({
+    queryKey: ["embroidery", "factory", "attendance-board", branchId, today, workShift],
+    enabled: Boolean(branchId),
+    queryFn: () => fetchFactoryAttendanceBoard(branchId, today, workShift),
     refetchInterval: REFRESH_MS,
   });
   const aiStatusQuery = useQuery({
@@ -176,6 +194,10 @@ export function EmbroideryDashboardPage(): JSX.Element {
   });
   const clockMut = useMutation({
     mutationFn: (body: Record<string, unknown>) => clockFactoryAttendance(body),
+    onSuccess: () => invalidate(["factory"]),
+  });
+  const saveShiftMut = useMutation({
+    mutationFn: (next: 1 | 2) => saveFactoryShiftSettings({ branchId: branchId!, shiftsPerDay: next }),
     onSuccess: () => invalidate(["factory"]),
   });
 
@@ -256,7 +278,7 @@ export function EmbroideryDashboardPage(): JSX.Element {
     unmarked > 0
       ? {
           tone: "amber",
-          text: `${unmarked} operator ki aaj hazri unmarked hai.`,
+          text: `${unmarked} operator ki aaj ${shiftLabel(workShift)} shift hazri unmarked hai.`,
           to: "/pops/embroidery/attendance",
           path: "embroidery/attendance",
         }
@@ -303,14 +325,15 @@ export function EmbroideryDashboardPage(): JSX.Element {
     (summaryQuery.error instanceof Error ? summaryQuery.error.message : null) ??
     (misQuery.error instanceof Error ? misQuery.error.message : null) ??
     (startShift.error instanceof Error ? startShift.error.message : null) ??
-    (clockMut.error instanceof Error ? clockMut.error.message : null);
+    (clockMut.error instanceof Error ? clockMut.error.message : null) ??
+    (saveShiftMut.error instanceof Error ? saveShiftMut.error.message : null);
 
   function clockRow(row: AttendanceRow, action: "in" | "out") {
     clockMut.mutate({
       branchId,
       operatorId: row.operatorId,
       attendDate: today,
-      shift: "day",
+      shift: workShift,
       action,
     });
   }
@@ -525,7 +548,7 @@ export function EmbroideryDashboardPage(): JSX.Element {
 
           <div className="grid gap-4 lg:grid-cols-2">
             <EmbPanel
-              title="Aaj ki hazri — kab aaye, kab gaye"
+              title={`Aaj ki hazri — ${shiftLabel(workShift)} shift`}
               action={
                 canOpen("embroidery/attendance") ? (
                   <Link
@@ -537,6 +560,26 @@ export function EmbroideryDashboardPage(): JSX.Element {
                 ) : null
               }
             >
+              <div className="mb-3 grid gap-3 sm:grid-cols-2">
+                <EmbField label="1 din mein shift">
+                  <EmbSelect
+                    value={String(shiftsPerDay)}
+                    disabled={!canManageMoney || saveShiftMut.isPending}
+                    onChange={(e) => saveShiftMut.mutate(e.target.value === "2" ? 2 : 1)}
+                  >
+                    <option value="1">1 shift</option>
+                    <option value="2">2 shifts (Day aur Night)</option>
+                  </EmbSelect>
+                </EmbField>
+                {shiftsPerDay === 2 ? (
+                  <EmbField label="Hazri shift">
+                    <EmbSelect value={workShift} onChange={(e) => setWorkShift(e.target.value as FactoryWorkShift)}>
+                      <option value="day">Day</option>
+                      <option value="night">Night</option>
+                    </EmbSelect>
+                  </EmbField>
+                ) : null}
+              </div>
               {attendanceQuery.isLoading ? (
                 <p className="text-sm text-slate-500">Hazri load ho rahi hai…</p>
               ) : attendanceRows.length === 0 ? (

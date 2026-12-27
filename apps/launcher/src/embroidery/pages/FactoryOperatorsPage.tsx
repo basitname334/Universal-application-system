@@ -228,7 +228,7 @@ export function FactoryOperatorsPage(): JSX.Element {
             {
               key: "operatorId",
               header: "Operator",
-              render: (r) => rows.find((o) => o.id === r.operatorId)?.name || r.operatorId.slice(0, 8),
+              render: (r) => rows.find((o) => o.id === r.operatorId)?.name || "—",
             },
             { key: "amountPkr", header: "Amount", render: (r) => Number(r.amountPkr).toLocaleString() },
           ]}

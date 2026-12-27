@@ -249,11 +249,18 @@ export function MachineProductionPage(): JSX.Element {
             header: "When",
             render: (r) => r.loggedAt.slice(0, 16).replace("T", " "),
           },
-          { key: "jobId", header: "Job", render: (r) => r.jobId.slice(0, 8) },
+          {
+            key: "jobId",
+            header: "Job",
+            render: (r) => (jobsQuery.data ?? []).find((j) => j.id === r.jobId)?.jobNumber ?? "—",
+          },
           {
             key: "machineId",
             header: "Machine",
-            render: (r) => r.machineId?.slice(0, 8) ?? "—",
+            render: (r) => {
+              const machine = (machinesQuery.data ?? []).find((m) => m.id === r.machineId);
+              return machine ? `${machine.code} · ${machine.name}` : "—";
+            },
           },
           {
             key: "stage",

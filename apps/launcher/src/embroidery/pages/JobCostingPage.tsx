@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { EMBROIDERY_JOB_STAGES } from "@platform/contracts";
-import { fetchEmbroideryJobCosting, fetchEmbroideryJobs } from "../api/embroidery";
+import { fetchEmbroideryJobCosting, fetchEmbroideryJobs, fetchEmbroideryOrders } from "../api/embroidery";
 import { useEmbroideryAccess } from "../hooks/useEmbroidery";
 import { EmbListFilters, filterByDateRange, filterBySearch, filterByStatus } from "../ui/EmbListFilters";
 import {
@@ -25,6 +25,13 @@ export function JobCostingPage(): JSX.Element {
     enabled: Boolean(branchId),
     queryFn: () => fetchEmbroideryJobs(branchId),
   });
+  const ordersQuery = useQuery({
+    queryKey: ["embroidery", "orders", branchId],
+    enabled: Boolean(branchId),
+    queryFn: () => fetchEmbroideryOrders(branchId),
+  });
+  const orderNumber = (orderId?: string | null) =>
+    (ordersQuery.data ?? []).find((o) => o.id === orderId)?.orderNumber ?? "—";
 
   const costingQuery = useQuery({
     queryKey: ["embroidery", "job-costing", jobId],
@@ -68,7 +75,7 @@ export function JobCostingPage(): JSX.Element {
               {(jobsQuery.data ?? []).map((j) => (
                 <option key={j.id} value={j.id}>
                   {j.jobNumber}
-                  {j.customerOrderId ? ` · order ${j.customerOrderId.slice(0, 8)}` : ""}
+                  {j.customerOrderId ? ` · order ${orderNumber(j.customerOrderId)}` : ""}
                 </option>
               ))}
             </EmbSelect>
@@ -81,7 +88,7 @@ export function JobCostingPage(): JSX.Element {
           <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950/40">
             <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Order</div>
             <div className="mt-1 text-lg font-semibold tabular-nums">
-              {selected.customerOrderId?.slice(0, 8) ?? "—"}
+              {selected.customerOrderId ? orderNumber(selected.customerOrderId) : "—"}
             </div>
           </div>
           <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950/40">
@@ -134,7 +141,7 @@ export function JobCostingPage(): JSX.Element {
           {
             key: "order",
             header: "Order",
-            render: (r) => r.customerOrderId?.slice(0, 8) ?? "—",
+            render: (r) => (r.customerOrderId ? orderNumber(r.customerOrderId) : "—"),
           },
           {
             key: "material",

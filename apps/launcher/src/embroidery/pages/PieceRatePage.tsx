@@ -6,6 +6,7 @@ import {
   fetchEmbroideryJobs,
   fetchEmbroideryPieceRates,
 } from "../api/embroidery";
+import { fetchAssignableStaff } from "../../pops/api/users";
 import { useEmbroideryAccess, useInvalidateEmbroidery } from "../hooks/useEmbroidery";
 import { EmbListFilters } from "../ui/EmbListFilters";
 import {
@@ -61,6 +62,10 @@ export function PieceRatePage(): JSX.Element {
   const listQuery = useQuery({
     queryKey: ["embroidery", "piece-rates", jobId || "all"],
     queryFn: () => fetchEmbroideryPieceRates(jobId || undefined),
+  });
+  const staffQuery = useQuery({
+    queryKey: ["embroidery", "staff-names"],
+    queryFn: () => fetchAssignableStaff(),
   });
 
   const jobNumberById = useMemo(() => {
@@ -171,13 +176,16 @@ export function PieceRatePage(): JSX.Element {
             {
               key: "jobId",
               header: "Job",
-              render: (r) => jobNumberById.get(r.jobId) ?? r.jobId.slice(0, 8) + "…",
+              render: (r) => jobNumberById.get(r.jobId) ?? "—",
             },
             {
               key: "operatorUserId",
               header: "Operator",
-              render: (r) =>
-                r.operatorUserId ? `${r.operatorUserId.slice(0, 8)}…` : "—",
+              render: (r) => {
+                if (!r.operatorUserId) return "—";
+                const staff = staffQuery.data?.find((u) => u.id === r.operatorUserId);
+                return staff?.name || staff?.email || "—";
+              },
             },
             { key: "pieces", header: "Pieces" },
             { key: "ratePkr", header: "Rate" },

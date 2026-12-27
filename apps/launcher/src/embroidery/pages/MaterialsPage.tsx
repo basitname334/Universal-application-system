@@ -265,7 +265,11 @@ export function MaterialsPage(): JSX.Element {
             header: "Unit cost",
             render: (r) => (r.unitCostPkr ?? 0).toLocaleString(),
           },
-          { key: "jobId", header: "Job", render: (r) => r.jobId.slice(0, 8) },
+          {
+            key: "jobId",
+            header: "Job",
+            render: (r) => (jobsQuery.data ?? []).find((j) => j.id === r.jobId)?.jobNumber ?? "—",
+          },
           { key: "createdAt", header: "When", render: (r) => r.createdAt.slice(0, 16).replace("T", " ") },
         ]}
         />

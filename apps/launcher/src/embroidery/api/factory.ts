@@ -208,6 +208,17 @@ export async function createFactoryCashMovement(body: Record<string, unknown>) {
   return postJson("/v1/factory/cash/movements", body, "Failed to record cash movement");
 }
 
+export async function fetchFactoryShiftSettings(branchId?: string | null) {
+  return (await getJson(
+    `/v1/factory/shift-settings${qs(branchId)}`,
+    "Failed to load shift settings",
+  )) as { branchId: string; shiftsPerDay: 1 | 2; shifts: Array<"day" | "night"> };
+}
+
+export async function saveFactoryShiftSettings(body: { branchId: string; shiftsPerDay: 1 | 2 }) {
+  return postJson("/v1/factory/shift-settings", body, "Failed to save shift settings");
+}
+
 export async function fetchFactoryAttendanceBoard(
   branchId?: string | null,
   date?: string,

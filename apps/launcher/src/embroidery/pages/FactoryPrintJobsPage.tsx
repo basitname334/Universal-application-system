@@ -181,7 +181,7 @@ export function FactoryPrintJobsPage(): JSX.Element {
           rowKey={(r) => r.id}
           rows={filteredRows}
           columns={[
-            { key: "jobNumber", header: "#", render: (r) => String(r.jobNumber ?? r.id.slice(0, 8)) },
+            { key: "jobNumber", header: "#", render: (r) => String(r.jobNumber ?? "—") },
             { key: "partyName", header: "Party", render: (r) => String(r.partyName ?? "—") },
             { key: "printType", header: "Type" },
             { key: "sizeLabel", header: "Size", render: (r) => String(r.sizeLabel ?? "—") },

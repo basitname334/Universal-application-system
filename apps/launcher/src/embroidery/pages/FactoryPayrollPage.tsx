@@ -71,7 +71,7 @@ export function FactoryPayrollPage(): JSX.Element {
     }
     return Array.from(map.values()).map((r) => ({
       ...r,
-      name: operators.find((o) => o.id === r.operatorId)?.name || r.operatorId.slice(0, 8),
+      name: operators.find((o) => o.id === r.operatorId)?.name || "—",
       code: operators.find((o) => o.id === r.operatorId)?.code || "—",
       net: r.gross - r.advances,
     }));

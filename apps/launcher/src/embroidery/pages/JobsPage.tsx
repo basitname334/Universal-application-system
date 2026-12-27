@@ -282,7 +282,8 @@ export function JobsPage(): JSX.Element {
           {
             key: "order",
             header: "Order",
-            render: (r) => r.customerOrderId?.slice(0, 8) ?? "—",
+            render: (r) =>
+              (ordersQuery.data ?? []).find((o) => o.id === r.customerOrderId)?.orderNumber ?? "—",
           },
           {
             key: "stage",

@@ -55,6 +55,11 @@ export function PackingPage(): JSX.Element {
     enabled: Boolean(branchId),
     queryFn: () => fetchFactoryPacking(branchId),
   });
+  const allJobsQuery = useQuery({
+    queryKey: ["embroidery", "jobs", branchId],
+    enabled: Boolean(branchId),
+    queryFn: () => fetchEmbroideryJobs(branchId),
+  });
 
   const rows = useMemo(() => {
     const map = new Map<string, EmbroideryJob>();
@@ -269,7 +274,12 @@ export function PackingPage(): JSX.Element {
           rows={filteredPackingRows}
           columns={[
             { key: "cartonNumber", header: "Carton" },
-            { key: "jobId", header: "Job", render: (r) => r.jobId.slice(0, 8) },
+            {
+              key: "jobId",
+              header: "Job",
+              render: (r) =>
+                (allJobsQuery.data ?? []).find((j) => j.id === String(r.jobId))?.jobNumber ?? "—",
+            },
             { key: "pieces", header: "Pieces" },
             { key: "weightKg", header: "Kg" },
             { key: "sealNumber", header: "Seal", render: (r) => String(r.sealNumber ?? "—") },

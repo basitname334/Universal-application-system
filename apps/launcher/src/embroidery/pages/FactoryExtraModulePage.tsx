@@ -236,9 +236,15 @@ export function FactoryExtraModulePage(): JSX.Element {
                 if (!id) return "—";
                 const op = operators.find((o) => o.id === id);
                 if (op) return `${op.code} — ${op.name}`;
-                return `Unknown operator (${id.slice(0, 8)}…)`;
+                return "Unknown operator";
               }
-              return String(r[c.key] ?? "—");
+              const value = r[c.key];
+              if (value == null || value === "") return "—";
+              const text = String(value);
+              if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(text)) {
+                return "—";
+              }
+              return text;
             },
           }))}
         />

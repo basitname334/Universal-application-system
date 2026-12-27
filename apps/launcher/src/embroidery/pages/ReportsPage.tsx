@@ -5,6 +5,7 @@ import { fetchFactoryOperators, fetchFactoryParties, fetchFactoryReport } from "
 import { fetchEmbroideryAiInsights, fetchEmbroideryAiStatus } from "../api/embroideryAi";
 import { useEmbroideryAccess } from "../hooks/useEmbroidery";
 import { usePopsStore } from "../../stores/popsStore";
+import { formatDisplayValue, humanHeader, visibleReportKeys } from "../lib/displayNames";
 import { EmbButton, EmbDataTable, EmbField, EmbInput, EmbKpiCard, EmbPageShell, EmbPanel, EmbSelect } from "../ui/EmbUi";
 
 const REPORTS = [
@@ -87,21 +88,22 @@ export function ReportsPage(): JSX.Element {
   const columns = useMemo(() => {
     const first = rows[0];
     if (!first) return [{ key: "empty", header: "Result", render: () => "—" }];
-    return Object.keys(first)
-      .slice(0, 8)
+    return visibleReportKeys(first)
+      .slice(0, 10)
       .map((key) => ({
         key,
-        header: key,
-        render: (r: Record<string, unknown>) => String(r[key] ?? "—"),
+        header: humanHeader(key),
+        render: (r: Record<string, unknown>) => formatDisplayValue(r[key]),
       }));
   }, [rows]);
 
   function downloadCsv() {
     if (!rows.length) return;
-    const keys = Object.keys(rows[0]!);
-    const csv = [keys.join(","), ...rows.map((r) => keys.map((k) => JSON.stringify(r[k] ?? "")).join(","))].join(
-      "\n",
-    );
+    const keys = visibleReportKeys(rows[0]!);
+    const csv = [
+      keys.map((k) => humanHeader(k)).join(","),
+      ...rows.map((r) => keys.map((k) => JSON.stringify(formatDisplayValue(r[k]))).join(",")),
+    ].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -181,14 +183,25 @@ export function ReportsPage(): JSX.Element {
         {Object.entries(totals)
           .slice(0, 12)
           .map(([key, value]) => (
-            <EmbKpiCard key={key} label={key} value={String(value ?? "—")} />
+            <EmbKpiCard key={key} label={humanHeader(key)} value={formatDisplayValue(value)} />
           ))}
       </div>
 
       <EmbDataTable
         loading={reportQuery.isLoading}
         empty="No rows for this report"
-        rowKey={(r) => String(r.id ?? r.billNumber ?? r.userId ?? r.operatorId ?? r.partyId ?? r.sku ?? JSON.stringify(r))}
+        rowKey={(r) =>
+          String(
+            r.id ??
+              r.billNumber ??
+              r.jobNumber ??
+              r.sku ??
+              r.userName ??
+              r.operatorName ??
+              r.partyName ??
+              JSON.stringify(r),
+          )
+        }
         rows={rows}
         columns={columns}
       />

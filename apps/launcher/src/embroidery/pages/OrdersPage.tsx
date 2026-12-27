@@ -166,7 +166,12 @@ export function OrdersPage(): JSX.Element {
           {
             key: "customerId",
             header: "Customer",
-            render: (r) => r.customerId.slice(0, 8),
+            render: (r) => {
+              const party = ((customersQuery.data ?? []) as Array<{ id: string; name: string; code?: string }>).find(
+                (p) => p.id === r.customerId,
+              );
+              return party ? `${party.code ? `${party.code} · ` : ""}${party.name}` : "—";
+            },
           },
         ]}
         />

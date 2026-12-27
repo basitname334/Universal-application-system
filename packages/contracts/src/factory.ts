@@ -506,3 +506,9 @@ export const clockFactoryAttendanceSchema = z.object({
   notes: z.string().max(500).optional().nullable(),
 });
 export type ClockFactoryAttendance = z.infer<typeof clockFactoryAttendanceSchema>;
+
+export const saveFactoryShiftSettingsSchema = z.object({
+  branchId: z.string().uuid(),
+  shiftsPerDay: z.union([z.literal(1), z.literal(2)]),
+});
+export type SaveFactoryShiftSettings = z.infer<typeof saveFactoryShiftSettingsSchema>;

@@ -381,6 +381,22 @@ export const factoryPackingRecords = pgTable("factory_packing_records", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const factoryShiftSettings = pgTable(
+  "factory_shift_settings",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    branchId: uuid("branch_id")
+      .notNull()
+      .references(() => popsBranches.id, { onDelete: "cascade" }),
+    shiftsPerDay: integer("shifts_per_day").notNull().default(1),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("factory_shift_settings_org_branch_uidx").on(t.organizationId, t.branchId)],
+);
+
 export const factoryAttendance = pgTable("factory_attendance", {
   id: uuid("id").defaultRandom().primaryKey(),
   organizationId: uuid("organization_id")
